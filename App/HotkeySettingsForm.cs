@@ -10,7 +10,6 @@ namespace YandexMusicLikeDislikeHotkeys
     {
         private readonly AppSettings _settings;
         private readonly Func<Hotkey, Hotkey, Hotkey, Hotkey, string> _saveHotkeys;
-        private readonly Func<string> _generateToken;
         private readonly Action<bool> _setLogging;
         private readonly Action<bool> _setNotifications;
         private readonly Action<string> _setLanguage;
@@ -19,7 +18,6 @@ namespace YandexMusicLikeDislikeHotkeys
         private readonly Button _languageButton;
         private readonly GroupBox _hotkeysGroup;
         private readonly GroupBox _soundGroup;
-        private readonly GroupBox _tokenGroup;
         private readonly GroupBox _generalGroup;
         private readonly Label _likeLabel;
         private readonly Label _dislikeLabel;
@@ -39,11 +37,6 @@ namespace YandexMusicLikeDislikeHotkeys
         private readonly Button _dislikeSoundBrowseButton;
         private readonly Label _likeSoundPathLabel;
         private readonly Label _dislikeSoundPathLabel;
-        private readonly Label _tokenLabel;
-        private readonly TextBox _tokenValue;
-        private readonly Button _generateTokenButton;
-        private readonly Button _copyTokenButton;
-        private readonly Label _tokenHint;
         private readonly Label _loggingLabel;
         private readonly Button _loggingButton;
         private readonly Button _openLogButton;
@@ -63,7 +56,6 @@ namespace YandexMusicLikeDislikeHotkeys
 
         public HotkeySettingsForm(AppSettings settings,
             Func<Hotkey, Hotkey, Hotkey, Hotkey, string> saveHotkeys,
-            Func<string> generateToken,
             Action<bool> setLogging,
             Action<bool> setNotifications,
             Action<string> setLanguage)
@@ -74,7 +66,6 @@ namespace YandexMusicLikeDislikeHotkeys
             _forceLike = settings.ForceLikeHotkey;
             _forceDislike = settings.ForceDislikeHotkey;
             _saveHotkeys = saveHotkeys;
-            _generateToken = generateToken;
             _setLogging = setLogging;
             _setNotifications = setNotifications;
             _setLanguage = setLanguage;
@@ -87,7 +78,7 @@ namespace YandexMusicLikeDislikeHotkeys
             ShowIcon = false;
             ShowInTaskbar = false;
             KeyPreview = true;
-            ClientSize = new Size(640, 700);
+            ClientSize = new Size(640, 580);
             Font = new Font("Segoe UI", 9F);
             BackColor = Color.White;
 
@@ -147,22 +138,7 @@ namespace YandexMusicLikeDislikeHotkeys
             _likeSoundCheck.CheckedChanged += (sender, args) => SaveSoundSettings();
             _dislikeSoundCheck.CheckedChanged += (sender, args) => SaveSoundSettings();
 
-            _tokenGroup = new GroupBox { Location = new Point(20, 366), Size = new Size(600, 112) };
-            Controls.Add(_tokenGroup);
-            _tokenLabel = AddLabel(_tokenGroup, 15, 20);
-            _tokenValue = AddReadOnlyTextBox(_tokenGroup, 15, 41, 340, 25);
-            _generateTokenButton = AddButton(_tokenGroup, 365, 40, 125, 28, GenerateToken);
-            _copyTokenButton = AddButton(_tokenGroup, 500, 40, 85, 28, CopyToken);
-            _tokenHint = new Label
-            {
-                AutoSize = false,
-                Location = new Point(15, 75),
-                Size = new Size(570, 27),
-                ForeColor = Color.FromArgb(105, 105, 105)
-            };
-            _tokenGroup.Controls.Add(_tokenHint);
-
-            _generalGroup = new GroupBox { Location = new Point(20, 485), Size = new Size(600, 132) };
+            _generalGroup = new GroupBox { Location = new Point(20, 366), Size = new Size(600, 132) };
             Controls.Add(_generalGroup);
             _loggingLabel = AddLabel(_generalGroup, 15, 28);
             _loggingButton = AddButton(_generalGroup, 125, 22, 75, 29, ToggleLogging);
@@ -182,16 +158,15 @@ namespace YandexMusicLikeDislikeHotkeys
             _status = new Label
             {
                 AutoSize = false,
-                Location = new Point(20, 625),
+                Location = new Point(20, 506),
                 Size = new Size(440, 55),
                 ForeColor = Color.FromArgb(90, 90, 90)
             };
             Controls.Add(_status);
-            _exitButton = AddButton(this, 490, 657, 110, 29, () => Close());
+            _exitButton = AddButton(this, 490, 538, 110, 29, () => Close());
             CancelButton = _exitButton;
 
             _toolTip = new ToolTip();
-            _toolTip.SetToolTip(_tokenValue, "API token used by the Tampermonkey userscript.");
             _toolTip.SetToolTip(_likeSoundPathLabel, settings.LikeSoundPath ?? string.Empty);
             _toolTip.SetToolTip(_dislikeSoundPathLabel, settings.DislikeSoundPath ?? string.Empty);
 
@@ -268,7 +243,6 @@ namespace YandexMusicLikeDislikeHotkeys
             Text = T("Настройки — Yandex Music Like/Dislike Hotkeys", "Settings — Yandex Music Like/Dislike Hotkeys");
             _title.Text = T("Настройки", "Settings");
             _languageButton.Text = _settings.Language == "RU" ? "EN" : "RU";
-            _toolTip.SetToolTip(_tokenValue, T("Токен для доступа скрипта Tampermonkey к приложению.", "Token used by the Tampermonkey userscript to access the app."));
             _toolTip.SetToolTip(_languageButton, T("Переключить язык интерфейса", "Switch interface language"));
 
             _hotkeysGroup.Text = T("Глобальные хоткеи", "Global hotkeys");
@@ -284,13 +258,6 @@ namespace YandexMusicLikeDislikeHotkeys
             _likeSoundBrowseButton.Text = _dislikeSoundBrowseButton.Text = T("Выбрать файл", "Choose file");
             _toolTip.SetToolTip(_likeSoundBrowseButton, T("Выбрать WAV-файл для звука лайка.", "Choose a WAV file for the Like sound."));
             _toolTip.SetToolTip(_dislikeSoundBrowseButton, T("Выбрать WAV-файл для звука дизлайка.", "Choose a WAV file for the Dislike sound."));
-
-            _tokenGroup.Text = T("Подключение скрипта", "Userscript connection");
-            _tokenLabel.Text = T("Токен приложения", "Application token");
-            _generateTokenButton.Text = T("Сгенерировать", "Generate");
-            _copyTokenButton.Text = T("Копировать", "Copy");
-            _tokenHint.Text = T("После смены токена замените API_TOKEN в скрипте Tampermonkey.",
-                                "After changing the token, update API_TOKEN in the Tampermonkey script.");
 
             _generalGroup.Text = T("Общие настройки", "General settings");
             _openLogButton.Text = T("Открыть лог", "Open log");
@@ -370,28 +337,6 @@ namespace YandexMusicLikeDislikeHotkeys
             else if (target == "dislike") _dislike = hotkey;
             else if (target == "force_like") _forceLike = hotkey;
             else if (target == "force_dislike") _forceDislike = hotkey;
-        }
-
-        private void GenerateToken()
-        {
-            string token = _generateToken == null ? null : _generateToken();
-            if (string.IsNullOrEmpty(token)) return;
-            _tokenValue.Text = token;
-            SetStatus(T("Новый токен сохранён. Обновите API_TOKEN в Tampermonkey.",
-                        "New token saved. Update API_TOKEN in Tampermonkey."), true);
-        }
-
-        private void CopyToken()
-        {
-            try
-            {
-                Clipboard.SetText(_settings.Token ?? string.Empty);
-                SetStatus(T("Токен скопирован в буфер обмена.", "Token copied to the clipboard."), true);
-            }
-            catch
-            {
-                SetStatus(T("Не удалось скопировать токен.", "Unable to copy the token."), false);
-            }
         }
 
         private void ToggleLogging()
@@ -483,7 +428,6 @@ namespace YandexMusicLikeDislikeHotkeys
 
         private void RefreshGeneralSettings()
         {
-            _tokenValue.Text = _settings.Token;
             _loggingButton.Text = _settings.Language == "EN"
                 ? (_settings.LoggingEnabled ? "ON" : "OFF")
                 : (_settings.LoggingEnabled ? "ВКЛ" : "ВЫКЛ");
