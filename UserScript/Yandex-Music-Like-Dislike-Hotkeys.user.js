@@ -20,23 +20,23 @@
 
     const BUTTON_SELECTORS = [
         {
-            like: 'div[class^="PlayerBarDesktopWithBackgroundProgressBar_sonata"] > button[data-test-id*="LIKE_BUTTON"]',
-            dislike: 'div[class^="PlayerBarDesktopWithBackgroundProgressBar_sonata"] > button[data-test-id*="DISLIKE_BUTTON"]'
+            like: 'div[class^="PlayerBarDesktopWithBackgroundProgressBar_sonata"] > button[aria-label="Нравится"]',
+            dislike: 'div[class^="PlayerBarDesktopWithBackgroundProgressBar_sonata"] > button[aria-label="Не нравится"]'
         },
         {
-            like: 'div[class^="VibePlayerBar_progress"] > button[data-test-id*="LIKE_BUTTON"]',
-            dislike: 'div[class^="VibePlayerBar_progress"] > button[data-test-id*="DISLIKE_BUTTON"]'
+            like: 'div[class^="VibePlayerBar_progress"] > button[aria-label="Нравится"]',
+            dislike: 'div[class^="VibePlayerBar_progress"] > button[aria-label="Не нравится"]'
         }
     ];
 
     const TRACK_SELECTORS = [
         {
-            track: 'div[class^="PlayerBarDesktopWithBackgroundProgressBar_description"] a[data-test-id="TRACK_TITLE"] > span',
-            artist: 'div[class^="PlayerBarDesktopWithBackgroundProgressBar_description"] a[data-test-id="SEPARATED_ARTIST_TITLE"] > span'
+            track: 'div[class^="PlayerBarDesktopWithBackgroundProgressBar_description"] a[aria-label^="Трек"] > span',
+            artist: 'div[class^="PlayerBarDesktopWithBackgroundProgressBar_description"] a[aria-label^="Артист"] > span'
         },
         {
-            trackContainer: 'div[class^="VibePlayerBar_progress"] div[class*="VibePlayerbarTrackName_trackNameText"]',
-            artist: 'div[class^="VibePlayerBar_progress"] div[class*="VibePlayerbarTrackName_trackNameText"] > span'
+            trackContainer: 'div[class*="VibePlayerbarTimecodeContent_trackName"] div[class*="VibePlayerbarTrackName_trackNameText"]',
+            artist: 'div[class*="VibePlayerbarTimecodeContent_trackName"] div[class*="VibePlayerbarTrackName_trackNameText"] > span'
         }
     ];
 
