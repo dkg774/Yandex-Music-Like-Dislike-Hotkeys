@@ -20,12 +20,12 @@
 
     const BUTTON_SELECTORS = [
         {
-            like: 'div[class^="PlayerBarDesktopWithBackgroundProgressBar_sonata"] > button[aria-label="Нравится"]',
-            dislike: 'div[class^="PlayerBarDesktopWithBackgroundProgressBar_sonata"] > button[aria-label="Не нравится"]'
+            like: 'div[class^="PlayerBarDesktopWithBackgroundProgressBar_sonata"] button:has(use[*|href="#like_xs"], use[*|href="#liked_xs"])',
+            dislike: 'div[class^="PlayerBarDesktopWithBackgroundProgressBar_sonata"] button:has(use[*|href="#dislike_xs"], use[*|href="#disliked_xs"])'
         },
         {
-            like: 'div[class^="VibePlayerBar_progress"] > button[aria-label="Нравится"]',
-            dislike: 'div[class^="VibePlayerBar_progress"] > button[aria-label="Не нравится"]'
+            like: 'div[class^="VibePlayerBar"] button:has(use[*|href="#like_xs"], use[*|href="#liked_xs"])',
+            dislike: 'div[class^="VibePlayerBar"] button:has(use[*|href="#dislike_xs"], use[*|href="#disliked_xs"])'
         }
     ];
 
