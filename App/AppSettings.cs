@@ -9,15 +9,12 @@ namespace YandexMusicLikeDislikeHotkeys
     internal sealed class AppSettings
     {
         public const int DefaultPort = 17863;
-        // The initial value must also be present in the installed userscript.
-        public const string DefaultToken = "ymh-5f8c7b2d-41a9-4d86-92e4-6c1b0a73e5d2";
 
         public Hotkey LikeHotkey { get; set; }
         public Hotkey DislikeHotkey { get; set; }
         public Hotkey ForceLikeHotkey { get; set; }
         public Hotkey ForceDislikeHotkey { get; set; }
         public int Port { get; private set; }
-        public string Token { get; set; }
         public bool LoggingEnabled { get; set; }
         public bool NotificationsEnabled { get; set; }
         public string Language { get; set; }
@@ -37,7 +34,6 @@ namespace YandexMusicLikeDislikeHotkeys
             ForceLikeHotkey = new Hotkey(Keys.PageUp, Keys.Control);
             ForceDislikeHotkey = new Hotkey(Keys.PageDown, Keys.Control);
             Port = DefaultPort;
-            Token = DefaultToken;
             LoggingEnabled = false;
             NotificationsEnabled = true;
             Language = "EN";
@@ -86,8 +82,6 @@ namespace YandexMusicLikeDislikeHotkeys
             int port;
             if (values.TryGetValue("Port", out valueText) && int.TryParse(valueText, out port) && port > 0 && port <= 65535)
                 settings.Port = port;
-            if (values.TryGetValue("Token", out valueText) && !string.IsNullOrWhiteSpace(valueText))
-                settings.Token = valueText;
 
             bool boolValue;
             if (values.TryGetValue("LoggingEnabled", out valueText) && bool.TryParse(valueText, out boolValue))
@@ -153,7 +147,6 @@ namespace YandexMusicLikeDislikeHotkeys
                 "",
                 "[Server]",
                 "Port=" + Port,
-                "Token=" + Token,
                 "",
                 "[General]",
                 "LoggingEnabled=" + LoggingEnabled,
@@ -170,9 +163,5 @@ namespace YandexMusicLikeDislikeHotkeys
             File.WriteAllLines(FilePath, lines, new UTF8Encoding(false));
         }
 
-        public static string CreateNewToken()
-        {
-            return "ymh-" + Guid.NewGuid().ToString("N");
-        }
     }
 }

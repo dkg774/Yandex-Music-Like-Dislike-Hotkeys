@@ -29,7 +29,7 @@ namespace YandexMusicLikeDislikeHotkeys
             _settings.ValidateSoundFiles();
             _soundPlayback = new SoundPlayback();
 
-            _server = new LocalCommandServer(_settings.Port, _settings.Token, OnActionSucceeded);
+            _server = new LocalCommandServer(_settings.Port, OnActionSucceeded);
             _hotkeyWindow = new HotkeyWindow(OnHotkeyPressed);
 
             var menu = new ContextMenuStrip();
@@ -138,7 +138,7 @@ namespace YandexMusicLikeDislikeHotkeys
                 return;
             }
 
-            _settingsForm = new HotkeySettingsForm(_settings, SaveHotkeys, GenerateNewToken,
+            _settingsForm = new HotkeySettingsForm(_settings, SaveHotkeys,
                 SetLoggingEnabled, SetNotificationsEnabled, SetLanguage);
             _settingsForm.FormClosed += (sender, args) => _settingsForm = null;
             _settingsForm.Show();
@@ -170,15 +170,6 @@ namespace YandexMusicLikeDislikeHotkeys
                 }
             }
             return null;
-        }
-
-        private string GenerateNewToken()
-        {
-            _settings.Token = AppSettings.CreateNewToken();
-            _settings.Save();
-            _server.UpdateToken(_settings.Token);
-            AppLogger.Info("API token regenerated.");
-            return _settings.Token;
         }
 
         private void SetLoggingEnabled(bool enabled)
