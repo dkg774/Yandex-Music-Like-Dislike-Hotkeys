@@ -35,8 +35,13 @@
             artist: 'div[class^="PlayerBarDesktopWithBackgroundProgressBar_description"] a[aria-label^="Артист"] > span'
         },
         {
-            trackContainer: 'div[class*="VibePlayerbarTimecodeContent_trackName"] div[class*="VibePlayerbarTrackName_trackNameText"]',
-            artist: 'div[class*="VibePlayerbarTimecodeContent_trackName"] div[class*="VibePlayerbarTrackName_trackNameText"] > span'
+            track: 'div[class*="VibePlayerbarTimecodeContent_trackName"] div[class*="VibePlayerbarTrackName_trackNameText"]',
+            artist: 'div[class*="VibePlayerbarTimecodeContent_trackName"] div[class*="VibePlayerbarTrackName_trackNameText"] > span',
+            processArtist: true
+        },
+        {
+            track: 'div[class*="VibePlayerbarTimecodeContent_trackName"] div[class*="VibePlayerbarTrackName_trackNameText"]',
+            artist: 'div[class^="VibeDynamicArtists"] a[aria-label^="Артист"] > span'
         }
     ];
 
@@ -58,41 +63,36 @@
     }
 
     function getTrackInfo() {
-        const primary = TRACK_SELECTORS[0];
-        const primaryTrack = document.querySelector(primary.track);
-        const primaryArtist = document.querySelector(primary.artist);
+        for (const selectors of TRACK_SELECTORS) {
+            const trackElement = document.querySelector(selectors.track);
+            const artistElement = document.querySelector(selectors.artist);
 
-        if (primaryTrack && primaryArtist) {
-            const track = cleanText(primaryTrack.textContent);
-            const artist = cleanText(primaryArtist.textContent);
-            if (track && artist) return { artist: artist, track: track };
-        }
+            if (!trackElement || !artistElement) continue;
 
-        const fallback = TRACK_SELECTORS[1];
-        const trackContainer = document.querySelector(fallback.trackContainer);
-        const artistElement = document.querySelector(fallback.artist);
-        if (trackContainer && artistElement) {
             const rawArtist = cleanText(artistElement.textContent);
-            const artist = rawArtist.replace(/\s*[—–-]\s*$/, '').trim();
-            let track = cleanText(trackContainer.textContent);
+            let track = cleanText(trackElement.textContent);
+            let artist = rawArtist;
 
-            if (rawArtist && track.indexOf(rawArtist) === 0) {
-                track = cleanText(track.substring(rawArtist.length));
+            if (selectors.processArtist) {
+                artist = rawArtist.replace(/\s*[—–-]\s*$/, '').trim();
+
+                if (rawArtist && track.indexOf(rawArtist) === 0) {
+                    track = cleanText(track.substring(rawArtist.length));
+                }
             }
 
-            if (track && artist) return { artist: artist, track: track };
+            if (track && artist) {
+                return { artist: artist, track: track };
+            }
         }
 
         return null;
     }
 
     function getTrackSelectorList() {
-        return [
-            TRACK_SELECTORS[0].track,
-            TRACK_SELECTORS[0].artist,
-            TRACK_SELECTORS[1].trackContainer,
-            TRACK_SELECTORS[1].artist
-        ];
+        return TRACK_SELECTORS.flatMap(function (item) {
+            return [item.track, item.artist];
+        });
     }
 
     function findButtons() {
@@ -244,7 +244,7 @@
             onload: function (response) {
                 if (response.status !== 200) {
                     reportPollFailure('HTTP ' + response.status + ' ' + (response.statusText || 'Unknown status'),
-                        'poll_http_error', response.status + ' ' + (response.statusText || 'Unknown status'));
+                                      'poll_http_error', response.status + ' ' + (response.statusText || 'Unknown status'));
                     polling = false;
                     scheduleNextPoll();
                     return;
@@ -265,8 +265,8 @@
                 commandProcessing = commandProcessing
                     .then(function () { return processCommands(commands); })
                     .catch(function () {
-                        queueTelemetry({ type: 'poll_error', reason: 'Command processing failed' });
-                    });
+                    queueTelemetry({ type: 'poll_error', reason: 'Command processing failed' });
+                });
             },
             onerror: function () {
                 reportPollFailure('Network error while polling local application');
