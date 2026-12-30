@@ -21,7 +21,6 @@ namespace YandexMusicLikeDislikeHotkeys
         private const int MaximumBodyBytes = 64 * 1024;
         private readonly int _port;
         private readonly Action<string, bool> _onActionSucceeded;
-        private volatile string _token;
 
         private sealed class PendingCommand
         {
@@ -43,19 +42,13 @@ namespace YandexMusicLikeDislikeHotkeys
         private Task _acceptTask;
         private bool _disposed;
 
-        public LocalCommandServer(int port, string token, Action<string, bool> onActionSucceeded)
+        public LocalCommandServer(int port, Action<string, bool> onActionSucceeded)
         {
             _port = port;
-            _token = token;
             _onActionSucceeded = onActionSucceeded;
         }
 
         public bool IsRunning { get; private set; }
-
-        public void UpdateToken(string token)
-        {
-            if (!string.IsNullOrWhiteSpace(token)) _token = token;
-        }
 
         public void Start()
         {
@@ -166,13 +159,6 @@ namespace YandexMusicLikeDislikeHotkeys
                     if (method != "GET" && method != "POST")
                     {
                         await RespondErrorAsync(stream, 405, "Method Not Allowed", "Unsupported HTTP method.", "application/json", "{\"error\":\"method_not_allowed\"}").ConfigureAwait(false);
-                        return;
-                    }
-
-                    string suppliedToken = GetQueryValue(uri.Query, "token");
-                    if (!FixedTimeEquals(_token, suppliedToken))
-                    {
-                        await RespondErrorAsync(stream, 403, "Forbidden", "Invalid API token.", "application/json", "{\"error\":\"forbidden\"}").ConfigureAwait(false);
                         return;
                     }
 
@@ -398,28 +384,6 @@ namespace YandexMusicLikeDislikeHotkeys
             if (_lastHttpErrorLog.TryGetValue(key, out previous) && now - previous < TimeSpan.FromSeconds(10)) return;
             _lastHttpErrorLog[key] = now;
             AppLogger.Error("HTTP " + statusCode + " " + reason + ": " + diagnostic);
-        }
-
-        private static string GetQueryValue(string query, string key)
-        {
-            if (string.IsNullOrEmpty(query)) return null;
-            string[] pairs = query.TrimStart('?').Split('&');
-            foreach (string pair in pairs)
-            {
-                int index = pair.IndexOf('=');
-                string name = index >= 0 ? pair.Substring(0, index) : pair;
-                if (!Uri.UnescapeDataString(name).Equals(key, StringComparison.OrdinalIgnoreCase)) continue;
-                return Uri.UnescapeDataString(index >= 0 ? pair.Substring(index + 1) : "");
-            }
-            return null;
-        }
-
-        private static bool FixedTimeEquals(string expected, string actual)
-        {
-            if (expected == null || actual == null || expected.Length != actual.Length) return false;
-            int difference = 0;
-            for (int i = 0; i < expected.Length; i++) difference |= expected[i] ^ actual[i];
-            return difference == 0;
         }
 
         private static async Task WriteResponseAsync(NetworkStream stream, int statusCode,
