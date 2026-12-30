@@ -14,8 +14,6 @@
     'use strict';
 
     const API_BASE_URL = 'http://127.0.0.1:17863/api';
-    // After generating a new token in the desktop app, paste it here.
-    const API_TOKEN = 'ymh-5f8c7b2d-41a9-4d86-92e4-6c1b0a73e5d2';
     const POLL_INTERVAL_MS = 500;
     const BUTTON_RETRY_COUNT = 10;
     const BUTTON_RETRY_DELAY_MS = 150;
@@ -121,7 +119,7 @@
         telemetryInProgress = true;
         GM_xmlhttpRequest({
             method: 'POST',
-            url: API_BASE_URL + '/log?token=' + encodeURIComponent(API_TOKEN),
+            url: API_BASE_URL + '/log',
             headers: { 'Content-Type': 'application/json; charset=utf-8' },
             data: JSON.stringify(telemetryQueue[0]),
             timeout: 2500,
@@ -237,7 +235,7 @@
         }
 
         polling = true;
-        const url = API_BASE_URL + '/poll?token=' + encodeURIComponent(API_TOKEN) + '&_=' + Date.now();
+        const url = API_BASE_URL + '/poll?_=' + Date.now();
 
         GM_xmlhttpRequest({
             method: 'GET',
