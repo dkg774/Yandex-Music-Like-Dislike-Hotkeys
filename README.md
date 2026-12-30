@@ -123,31 +123,24 @@ Logged events include:
     
 Routine successful `200` poll responses are intentionally not logged to prevent a new log entry every 500 ms. Missing sound files are not logged.
 
-## Selector order
-
-### Like/Dislike buttons
-
-The Userscript checks these selector pairs in order:
-
-1. `div[class^="PlayerBarDesktopWithBackgroundProgressBar_sonata"] > button[data-test-id*="LIKE_BUTTON"]`<br>
-    and the matching `DISLIKE_BUTTON` selector.
-2. `div[class^="VibePlayerBar_progress"] > button[data-test-id*="LIKE_BUTTON"]`<br>
-    and the matching `DISLIKE_BUTTON` selector.
-
-### Track and artist metadata
-
-1. **Track:**<br>`div[class^="PlayerBarDesktopWithBackgroundProgressBar_description"] a[data-test-id="TRACK_TITLE"] > span`.
-2. **Artist:**<br>`div[class^="PlayerBarDesktopWithBackgroundProgressBar_description"] a[data-test-id="SEPARATED_ARTIST_TITLE"] > span`.
-3. **Fallback track container:**<br>`div[class^="VibePlayerBar_progress"] div[class*="VibePlayerbarTrackName_trackNameText"]`.
-4. **Fallback artist:**<br>`div[class^="VibePlayerBar_progress"] div[class*="VibePlayerbarTrackName_trackNameText"] > span`.
-
-The fallback artist suffix is normalized to `Artist — Track` with spaces around the em dash.
-
 ## Notes
 
 - If no track metadata is found, the Userscript reports the selectors it tried but still attempts the requested Like/Dislike action.
 - Button lookup is retried up to 10 times with a 150 ms delay between attempts.
 - Commands older than 3 seconds are discarded by the desktop application so a stale key press is not replayed after a browser reconnect.
+
+## Troubleshooting
+
+### Hotkeys stopped working
+
+Yandex Music occasionally changes its website structure, which may cause the Userscript's CSS selectors to become outdated.
+
+If this happens, check the application logs (if logging is enabled) for selector-related errors.
+
+**Solution:**
+> Use the [latest Userscript](https://github.com/dkg774/Yandex-Music-Like-Dislike-Hotkeys/raw/refs/heads/main/UserScript/Yandex-Music-Like-Dislike-Hotkeys.user.js) from this repository. Keep in mind that the version in the repository **may also be outdated**.
+> 
+> Alternatively, inspect the current Yandex Music page structure and manually update the outdated selectors in the Гserscript.
 
 ## Requirements
 - Windows 10+ (x64)
