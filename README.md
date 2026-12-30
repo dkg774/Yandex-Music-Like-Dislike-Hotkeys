@@ -4,7 +4,7 @@ A **Windows** tray app and **Tampermonkey** Userscript that let you like/dislike
 
 ## Components
 
-- `App/` — C# WinForms tray application (`WinExe`, no console window).
+- `App/` — C# WinForms tray application.
 - `UserScript/Yandex-Music-Like-Dislike-Hotkeys.user.js` — Tampermonkey Userscript.
 - `Yandex-Music-Like-Dislike-Hotkeys.sln` — Visual Studio solution.
 
@@ -18,15 +18,6 @@ A **Windows** tray app and **Tampermonkey** Userscript that let you like/dislike
 
 The Userscript uses Tampermonkey's `GM_xmlhttpRequest`; `@connect 127.0.0.1` is declared in its metadata.
 
-## Build
-
-1. On Windows 10, open `Yandex-Music-Like-Dislike-Hotkeys.sln` in Visual Studio 2019 or newer.
-2. Install the **.NET desktop development** workload and the **.NET Framework 4.8 Developer Pack (or newer)**, if needed.
-3. Build the solution using the `Release` configuration.
-4. Run `App/bin/Release/Yandex-Music-Like-Dislike-Hotkeys.exe`.
-
-The project uses `OutputType=WinExe`, so it does not create a console window. `Build-Release.bat` can be run from a *Visual Studio* Developer Command Prompt.
-
 ## Install the Userscript
 
 1. Install *Tampermonkey* in your browser.
@@ -35,10 +26,6 @@ The project uses `OutputType=WinExe`, so it does not create a console window. `B
 4. Open or reload `https://music.yandex.ru/`.
 
 The Userscript's initial API token matches the desktop application's default token.
-
-### Changing the API token
-
-In the desktop app, open **Settings** and press **Generate**. The new token is saved to `settings.ini` and becomes active in the local server immediately. Press **Copy**, open the Tampermonkey script, replace the value of `API_TOKEN` with the copied token, and save/reload the Userscript. The token is deliberately not fetched from an unauthenticated endpoint.
 
 ## Tray menu and settings
 
@@ -53,7 +40,6 @@ The `Settings` window includes:
 
 - Four global hotkey editors: Like, Dislike, Force like and Force dislike. A key or a combination with `Ctrl/Alt/Shift` is supported; `Esc` cancels capture.
 - Separate **Like** and **Dislike** sound settings: enable checkbox, WAV file picker and a file status label.
-- Current API token, **Generate**, and **Copy** buttons.
 - A toggle button for logging and **Open log**.
 - Current log path, or a message that the `.log` file has not yet been created.
 - A toggle button for tray notifications.
@@ -101,7 +87,6 @@ ForceDislikeHotkey=Ctrl+PageDown
 
 [Server]
 Port=17863
-Token=ymh-...
 
 [General]
 LoggingEnabled=False
