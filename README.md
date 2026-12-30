@@ -135,7 +135,7 @@ Routine successful `200` poll responses are intentionally not logged to prevent 
 
 Yandex Music occasionally changes its website structure, which may cause the Userscript's CSS selectors to become outdated.
 
-If this happens, check the application logs (if logging is enabled) for selector-related errors.
+Check the application logs (if logging is enabled) for selector-related errors.
 
 **Solution:**
 > Use the [latest Userscript](https://github.com/dkg774/Yandex-Music-Like-Dislike-Hotkeys/raw/refs/heads/main/UserScript/Yandex-Music-Like-Dislike-Hotkeys.user.js) from this repository. Keep in mind that the version in the repository **may also be outdated**.
