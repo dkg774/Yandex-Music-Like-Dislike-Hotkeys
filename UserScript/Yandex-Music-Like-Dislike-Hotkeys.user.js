@@ -31,17 +31,18 @@
 
     const TRACK_SELECTORS = [
         {
-            track: 'div[class^="PlayerBarDesktopWithBackgroundProgressBar_description"] a[aria-label^="Трек"] > span',
-            artist: 'div[class^="PlayerBarDesktopWithBackgroundProgressBar_description"] a[aria-label^="Артист"] > span'
+            track: 'div[class^="PlayerBarDesktopWithBackgroundProgressBar_description"] div[class^="Meta_titleContainer"] a > span',
+            artist: 'div[class^="PlayerBarDesktopWithBackgroundProgressBar_description"] div[class^="SeparatedArtists"]'
         },
         {
             track: 'div[class*="VibePlayerbarTimecodeContent_trackName"] div[class*="VibePlayerbarTrackName_trackNameText"]',
             artist: 'div[class*="VibePlayerbarTimecodeContent_trackName"] div[class*="VibePlayerbarTrackName_trackNameText"] > span',
-            processArtist: true
+            myVibe_Pause: true
         },
         {
             track: 'div[class*="VibePlayerbarTimecodeContent_trackName"] div[class*="VibePlayerbarTrackName_trackNameText"]',
-            artist: 'div[class^="VibeDynamicArtists"] a[aria-label^="Артист"] > span'
+            artist: 'div[class^="VibeDynamicArtists"] div[class^="SeparatedArtists"]',
+            myVibe_Playing: true
         }
     ];
 
@@ -69,17 +70,29 @@
 
             if (!trackElement || !artistElement) continue;
 
-            const rawArtist = cleanText(artistElement.textContent);
             let track = cleanText(trackElement.textContent);
-            let artist = rawArtist;
+            let artist = '';
 
-            if (selectors.processArtist) {
+            if (selectors.myVibe_Pause) {
+                const rawArtist = cleanText(artistElement.textContent);
+
                 artist = rawArtist.replace(/\s*[—–-]\s*$/, '').trim();
 
                 if (rawArtist && track.indexOf(rawArtist) === 0) {
                     track = cleanText(track.substring(rawArtist.length));
                 }
+            } else if (selectors.myVibe_Playing) {
+                artist = artistElement.getAttribute('title') || '';
+            } else {
+                artist = Array.from(artistElement.querySelectorAll('a > span'))
+                    .map(function (element) {
+                    return cleanText(element.textContent);
+                })
+                    .filter(Boolean)
+                    .join(', ');
             }
+
+            artist = cleanText(artist);
 
             if (track && artist) {
                 return { artist: artist, track: track };
