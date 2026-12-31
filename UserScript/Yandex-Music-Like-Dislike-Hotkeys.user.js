@@ -29,20 +29,53 @@
         }
     ];
 
-    const TRACK_SELECTORS = [
+    // Each scenario owns its selectors and parser: add or remove one whole object.
+    // Order defines priority; the first complete result wins.
+    // parse() returns { artist, track } or null to try the next scenario.
+    // getTrackInfo() handles the final text cleanup and rejects empty fields.
+    const TRACK_SCENARIOS = [
         {
+            id: 'standard-player',
             track: 'div[class^="PlayerBarDesktopWithBackgroundProgressBar_description"] div[class^="Meta_titleContainer"] a > span',
-            artist: 'div[class^="PlayerBarDesktopWithBackgroundProgressBar_description"] div[class^="SeparatedArtists"]'
+            artist: 'div[class^="PlayerBarDesktopWithBackgroundProgressBar_description"] div[class^="SeparatedArtists"]',
+            parse(trackElement, artistElement) {
+                const artist = Array.from(artistElement.querySelectorAll('a > span'))
+                    .map(function (element) {
+                        return cleanText(element.textContent);
+                    })
+                    .filter(Boolean)
+                    .join(', ');
+
+                return { artist: artist, track: trackElement.textContent };
+            }
         },
         {
+            id: 'vibe-paused',
             track: 'div[class*="VibePlayerbarTimecodeContent_trackName"] div[class*="VibePlayerbarTrackName_trackNameText"]',
             artist: 'div[class*="VibePlayerbarTimecodeContent_trackName"] div[class*="VibePlayerbarTrackName_trackNameText"] > span',
-            myVibe_Pause: true
+            parse(trackElement, artistElement) {
+                let track = cleanText(trackElement.textContent);
+                const rawArtist = cleanText(artistElement.textContent);
+                const artist = rawArtist.replace(/\s*[—–-]\s*$/, '').trim();
+
+                // Remove the original prefix, including its separator, from the title.
+                if (rawArtist && track.indexOf(rawArtist) === 0) {
+                    track = track.substring(rawArtist.length);
+                }
+
+                return { artist: artist, track: track };
+            }
         },
         {
+            id: 'vibe-playing',
             track: 'div[class*="VibePlayerbarTimecodeContent_trackName"] div[class*="VibePlayerbarTrackName_trackNameText"]',
             artist: 'div[class^="VibeDynamicArtists"] div[class^="SeparatedArtists"]',
-            myVibe_Playing: true
+            parse(trackElement, artistElement) {
+                return {
+                    artist: artistElement.getAttribute('title') || '',
+                    track: trackElement.textContent
+                };
+            }
         }
     ];
 
@@ -64,35 +97,17 @@
     }
 
     function getTrackInfo() {
-        for (const selectors of TRACK_SELECTORS) {
-            const trackElement = document.querySelector(selectors.track);
-            const artistElement = document.querySelector(selectors.artist);
+        for (const scenario of TRACK_SCENARIOS) {
+            const trackElement = document.querySelector(scenario.track);
+            const artistElement = document.querySelector(scenario.artist);
 
             if (!trackElement || !artistElement) continue;
 
-            let track = cleanText(trackElement.textContent);
-            let artist = '';
+            const info = scenario.parse(trackElement, artistElement);
+            if (!info) continue;
 
-            if (selectors.myVibe_Pause) {
-                const rawArtist = cleanText(artistElement.textContent);
-
-                artist = rawArtist.replace(/\s*[—–-]\s*$/, '').trim();
-
-                if (rawArtist && track.indexOf(rawArtist) === 0) {
-                    track = cleanText(track.substring(rawArtist.length));
-                }
-            } else if (selectors.myVibe_Playing) {
-                artist = artistElement.getAttribute('title') || '';
-            } else {
-                artist = Array.from(artistElement.querySelectorAll('a > span'))
-                    .map(function (element) {
-                    return cleanText(element.textContent);
-                })
-                    .filter(Boolean)
-                    .join(', ');
-            }
-
-            artist = cleanText(artist);
+            const track = cleanText(info.track);
+            const artist = cleanText(info.artist);
 
             if (track && artist) {
                 return { artist: artist, track: track };
@@ -103,7 +118,7 @@
     }
 
     function getTrackSelectorList() {
-        return TRACK_SELECTORS.flatMap(function (item) {
+        return TRACK_SCENARIOS.flatMap(function (item) {
             return [item.track, item.artist];
         });
     }
