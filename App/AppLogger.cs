@@ -7,7 +7,6 @@ namespace YandexMusicLikeDislikeHotkeys
 {
     /// <summary>
     /// Thread-safe rolling logger. Both files are stored in the current user's temp folder.
-    /// Log messages use English labels and fixed English diagnostic text.
     /// </summary>
     internal static class AppLogger
     {
