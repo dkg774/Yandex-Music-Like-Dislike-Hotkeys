@@ -35,7 +35,7 @@
     // getTrackInfo() handles the final text cleanup and rejects empty fields.
     const TRACK_SCENARIOS = [
         {
-            id: 'standard-player',
+            id: 'my-collection',
             track: 'div[class^="PlayerBarDesktopWithBackgroundProgressBar_description"] div[class^="Meta_titleContainer"] a > span',
             artist: 'div[class^="PlayerBarDesktopWithBackgroundProgressBar_description"] div[class^="SeparatedArtists"]',
             parse(trackElement, artistElement) {
